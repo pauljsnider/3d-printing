@@ -1,0 +1,12 @@
+.DS_Store
+.venv/
+__pycache__/
+inputs/
+*.3mf
+*.gcode*
+*.log
+*.stl
+!trains/models/*-snap.stl
+!trains/models/*-cargo.stl
+*.zip
+.ruff_cache/
