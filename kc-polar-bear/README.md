@@ -1,5 +1,21 @@
 # KC Polar Bear
 
+## 127 mm three-color edition
+
+The assembled model measures 51.9 × 42.3 × 127 mm. Both prints use a P1S with a 0.4 mm nozzle, textured PEI, Bambu PLA Basic, two walls, 10% adaptive cubic infill, five top layers and three bottom layers.
+
+1. Print the upright bear in white, red and black with AMS. Use 0.20 mm Standard, rear seam, automatic tree supports on the bed only with a 28° threshold and a prime tower. Verify spool mapping and flushing volumes for the actual PLA. The red collar spans 95.6 to 105.2 mm. The eyes, nose and mouth are black. The estimated time is 2 h 52 min 20 s and the material estimate is 65.25 g.
+2. Print the scarf knot and tails together in matching red, flat side down, at 0.16 mm Optimal without supports. Allow 11 min 43 s and 1.71 g.
+3. Remove supports. Dry-fit the scarf between the paws with the long end on the viewer’s left. Align the knot with the flat on the red collar. Use a little PLA-compatible adhesive on the flat mating surfaces.
+
+Bambu Studio 02.09.02.65 sliced both without warnings. The combined estimate is 3 h 04 min and 66.96 g before assembly. No physical test has been performed.
+
+### Rebuilding the parts
+
+Generate the original GLB using bear.py as described below. Work in a scratch folder with the GLB, numpy, trimesh and manifold3d. Run balanced.py and then accessory.py. Import Snow.stl, Scarlet.stl and Onyx.stl simultaneously as parts of one object, preserving their shared origin. Assign white, red and black respectively. Print flat.stl on its own plate. Tails.stl is the assembled scarf position and Ivory.stl is the combined reference shape. Neither is an extra component.
+
+## Earlier 90 mm draft
+
 Print upright as one 90 mm figure. Use white PLA and color the scarf red and the eyes and nose black after printing. The raised paws, sloped undersides and integrated scarf replace the original pose and loose fringe. The stone base is thinner and smaller. Check the short bridge between the legs and the underside of the muzzle on the first print.
 
 ## P1S settings
