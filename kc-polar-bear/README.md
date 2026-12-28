@@ -1,5 +1,11 @@
 # KC Polar Bear
 
+## Kansas City Zoo edition
+
+Use the v3 bear with the same v2.1 red scarf described below. The 127 mm bear has a white beveled ledge on the front of the base with raised black lettering. The footprint is 51.9 × 46.9 mm. The labeled bear sliced at 2 h 58 min 37 s and 67.40 g. Including the scarf, allow 3 h 10 min 20 s and 69.11 g before assembly. The estimate is from Bambu Studio, with no physical test.
+
+Run plaque.py after balanced.py and before importing the bear parts. Install fonttools alongside the mesh dependencies. The default font is the local macOS Arial Bold. An optional first argument selects another TrueType font. Verify lettering again if changing fonts. Use the Snow, Scarlet and Onyx meshes from the labeled folder together at their original coordinates. Use Arachne walls to preserve thin strokes. Check black lettering at 4.4 and 4.6 mm in Preview. Use the original flat.stl for the red accessory.
+
 ## 127 mm three-color edition
 
 The assembled model measures 51.9 × 42.3 × 127 mm. Both prints use a P1S with a 0.4 mm nozzle, textured PEI, Bambu PLA Basic, two walls, 10% adaptive cubic infill, five top layers and three bottom layers.
