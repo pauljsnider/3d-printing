@@ -1,6 +1,16 @@
 # KC Polar Bear
 
-## Kansas City Zoo edition
+## Blue scarf, 127 mm, v4
+
+Print v4 in white PLA (body and head) and v4.1 in blue PLA (collar and scarf ends). Both projects are in the 127 mm/Blue folder. Both use a P1S, 0.4 mm nozzle, textured PEI, PLA Basic, 0.20 mm Standard, Arachne, two walls, 5% adaptive cubic infill, four top and three bottom layers, rear seam, no brim and no prime tower. White uses automatic tree supports from the bed only at a 20° threshold with one support wall and 2° branch diameter angle. Blue needs no supports.
+
+Bambu Studio 02.09.02.65 estimated 60 min 32 s for white and 13 min 41 s for blue. Allow about 74 minutes and 23.64 g combined, 66% less total filament than v3. Both plates sliced without warnings and with zero in-print filament changes. Allow for normal startup purge, the plate swap and assembly. A support-free white trial flagged floating regions. Both meshes passed closure and intersection checks with thin edges and overhangs flagged. Keep at full size and check the lettering, fringe and support contacts before printing. No physical test yet.
+
+Dry-fit all four pieces. The collar sits wider side down with its flat facing forward. Center the head on top and face the nose toward the label. Align the scarf knot on the collar flat with the longer end on the viewer’s left. Use PLA-compatible glue on the flat contacts. The black areas shown in Blue.png are a paint guide. Use a fine black paint pen on the raised letters, eyes, nose and mouth.
+
+To rebuild in a fresh scratch directory, put the original GLB beside balanced.py, plaque.py, blue.py and preview_blue.py. Use the dependencies listed below. Run python blue.py to produce the two plate meshes White.stl and Blue.stl. Keep the plate layouts at 100% scale. Render the assembled parts with Blender 4.5 in background mode using preview_blue.py.
+
+## Earlier Kansas City Zoo edition
 
 Use the v3 bear with the same v2.1 red scarf described below. The 127 mm bear has a white beveled ledge on the front of the base with raised black lettering. The footprint is 51.9 × 46.9 mm. The labeled bear sliced at 2 h 58 min 37 s and 67.40 g. Including the scarf, allow 3 h 10 min 20 s and 69.11 g before assembly. The estimate is from Bambu Studio, with no physical test.
 
