@@ -1,9 +1,9 @@
-"""Lightweight 200 mm refill reel. Units in millimeters."""
+"""Closed-face 200 mm refill reel. Units in millimeters."""
 import numpy as np
 import trimesh
 from manifold3d import CrossSection as CS, Manifold, Mesh
 
-T = 2.4
+T = 3.2
 PITCH = 6
 N = 180
 
@@ -11,14 +11,11 @@ def ring(outer, inner):
     return CS.circle(outer, 300) - CS.circle(inner, 300)
 
 def flange(bore):
-    # Rounded spoke junctions, continuous roller track and four pairs of end holes.
-    face = ring(100, 94.8) + ring(69, 66.4) + ring(46, bore)
-    for i in range(16):
-        face += CS.square((52, 5.2)).translate((44,-2.6)).rotate(i*22.5)
-    face = face.offset(2.2, quality=32).offset(-2.2, quality=32)
+    # Continuous containment face. End parking holes only at the rim.
+    face = ring(100, bore)
     for i in range(4):
         for a in (5,10):
-            face -= CS.circle(1.45, 32).translate((97.4,0)).rotate(i*90+a)
+            face -= CS.circle(1.25, 32).translate((97.4,0)).rotate(i*90+a)
     return face.extrude(T)
 
 def profile(z, angle):
@@ -28,7 +25,7 @@ def profile(z, angle):
 
 def sleeve(socket):
     angle = np.arange(N)*2*np.pi/N
-    height = 33 if socket else 44
+    height = 33 if socket else 47
     rows = []
     def row(r,z):
         rows.append(np.column_stack((r*np.cos(angle),r*np.sin(angle),np.full(N,z))))
@@ -37,13 +34,13 @@ def sleeve(socket):
         if socket:
             r=40.4-max(0,z-32.4)*0.6
         else:
-            r=40.4 if z<=24 else 36.7+np.minimum(profile(z,angle),min(1.6,44-z))
+            r=40.4 if z<=24 else 35.5+np.minimum(profile(z,angle),min(1.6,47-z))
         row(r,z)
     for z in levels[::-1]:
         if socket:
-            r=37.25+np.maximum(profile(z,angle),max(0,z-31.4))
+            r=36.05+np.maximum(profile(z,angle),max(0,z-31.4))
         else:
-            r=35.1+np.clip(23-z,0,3.65)
+            r=32.7+np.clip(23-z,0,4.9)
         row(r,z)
     v = np.vstack(rows)
     a = np.arange(len(v))
@@ -54,7 +51,7 @@ def sleeve(socket):
 
 def build(socket):
     # Exterior shoulder centers the cardboard tube on both sides.
-    body = sleeve(socket) + flange(39.45)
+    body = sleeve(socket) + flange(38.5)
     assert body.status().name=='NoError'
     m = body.to_mesh()
     obj = trimesh.Trimesh(m.vert_properties[:,:3],m.tri_verts,process=False)
@@ -66,10 +63,13 @@ def build(socket):
 
 if __name__=='__main__':
     hub, socket = build(False),build(True)
-    for width in (59,60,61,62):
+    for width in (59,60,61,61.5):
         assembled = socket.rotate((180,0,(width%6)*60)).translate((0,0,width+2*T))
         # phase is measured from the print bed, so include flange thickness
         assembled = assembled.rotate((0,0,2*T*60))
         assert (hub ^ assembled).volume()<1e-5
-        assert width+2*T<=68
+        assert 50 <= width+2*T <= 68
+        assert 47+33-(width+2*T) >= 12
+        # A half-pitch offset must interfere, confirming the teeth engage.
+        assert (hub ^ assembled.rotate((0,0,180))).volume() > 100
         print('Clear at',width)
