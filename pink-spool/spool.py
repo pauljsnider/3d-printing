@@ -1,9 +1,9 @@
-"""Closed-face 200 mm refill reel. Units in millimeters."""
+"""Perforated 200 mm refill reel. Units in millimeters."""
 import numpy as np
 import trimesh
 from manifold3d import CrossSection as CS, Manifold, Mesh
 
-T = 3.2
+T = 2.8
 PITCH = 6
 N = 180
 
@@ -11,8 +11,18 @@ def ring(outer, inner):
     return CS.circle(outer, 300) - CS.circle(inner, 300)
 
 def flange(bore):
-    # Continuous containment face. End parking holes only at the rim.
-    face = ring(100, bore)
+    # Staggered round holes leave continuous bands around the hub and rim.
+    pitch, radius = 8.6, 3.3
+    holes = []
+    for j in range(-13,14):
+        for i in range(-11,12):
+            x = (i + .5*(j%2))*pitch
+            y = j*pitch*np.sqrt(3)/2
+            if 46 <= np.hypot(x,y) <= 91:
+                holes.append(CS.circle(radius,24).translate((x,y)))
+    assert pitch-2*radius >= 1.99
+    print(len(holes), 'perforations')
+    face = ring(100, bore) - CS([hole.to_polygons()[0] for hole in holes])
     for i in range(4):
         for a in (5,10):
             face -= CS.circle(1.25, 32).translate((97.4,0)).rotate(i*90+a)
@@ -63,7 +73,7 @@ def build(socket):
 
 if __name__=='__main__':
     hub, socket = build(False),build(True)
-    for width in (59,60,61,61.5):
+    for width in (59,60,61,62):
         assembled = socket.rotate((180,0,(width%6)*60)).translate((0,0,width+2*T))
         # phase is measured from the print bed, so include flange thickness
         assembled = assembled.rotate((0,0,2*T*60))

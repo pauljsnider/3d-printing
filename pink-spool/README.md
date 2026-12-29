@@ -1,6 +1,6 @@
-# Reinforced Pink Reel
+# Balanced Pink Reel
 
-A two-piece closed-face spool for 1 kg refill rolls with an approximately 82 mm cardboard bore. The 80.8 mm shoulders center the tube. A continuous right-hand thread clamps it between the two faces without a key or separate latch. Use both reinforced halves together. The earlier lightweight threads are incompatible. The continuous 3.2 mm faces have only four pairs of small filament parking holes at the perimeter. They do not mate with factory spool halves.
+A two-piece perforated spool for 1 kg refill rolls with an approximately 82 mm cardboard bore. The 80.8 mm shoulders center the tube. A continuous right-hand thread clamps it between the two faces without a key or separate latch. Use both balanced halves together. The earlier lightweight threads are incompatible. Each 2.8 mm face has 300 staggered 6.6 mm holes with 2 mm webs, a continuous roller track and four pairs of end parking holes. They do not mate with factory spool halves.
 
 ## Build
 
@@ -12,9 +12,9 @@ python3 -m venv .venv
 .venv/bin/python spool.py
 ```
 
-The generator checks connected solids, diameter and seated clearances for 59, 60, 61 and 61.5 mm core widths. Overall width is the core width plus 6.4 mm. At 60 mm the two sleeves overlap by 13.6 mm. The outside diameter is 200 mm. Check your actual core and [AMS limits](https://bambulab-us.myshopify.com/products/ams-multicolor-printing) before printing.
+The generator checks connected solids, diameter and seated clearances for 59, 60, 61 and 62 mm core widths. Overall width is the core width plus 5.6 mm. At 60 mm the two sleeves overlap by 14.4 mm. The outside diameter is 200 mm. Check your actual core and [AMS limits](https://bambulab-us.myshopify.com/products/ams-multicolor-printing) before printing.
 
-Print one STL per plate as generated, flat face down, 100% scale. The test slice used a P1S, textured PEI, 0.4 mm nozzle, PLA Basic, 0.20 mm layers, four walls, four top and bottom layers, 15% gyroid infill, no brim or supports. Estimated combined use is 216 g over 4 h 11 min plus handling and machine preparation. This prototype has been checked digitally only.
+Print one STL per plate as generated, flat face down, 100% scale. The test slice used a P1S, textured PEI, 0.4 mm nozzle, PLA Basic, 0.24 mm layers, three walls, three top and bottom layers, 15% gyroid infill, no brim or supports. Estimated combined use is 174 g over 7 h 25 min plus handling and machine preparation. This prototype has been checked digitally only.
 
 ## Fit and load
 
