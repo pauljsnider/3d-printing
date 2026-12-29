@@ -13,7 +13,7 @@ layer = 0
 obj = 0
 z = x = y = 0.0
 width = 0.42
-origins = {101: (216, 13, 250, 196), 102: (0, 8, 152, 255)}
+origins = {101: (216, 4, 250, 255), 102: (0, 8, 152, 255)}
 layers = collections.defaultdict(list)
 paths = collections.defaultdict(list)
 arcs = 0
@@ -139,6 +139,6 @@ print("Extruder numbers starting at zero", usage)
 assert (
     usage[101] == {3}
     and usage[102] == {1}
-    and counts[101] == 7
-    and counts[102] in (4, 13)
+    and counts[101] == 9
+    and counts[102] in (4, 15)
 )

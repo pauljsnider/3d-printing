@@ -46,7 +46,11 @@ for n, (v, f) in json.loads((root / "scene.json").read_text()).items():
     s.collection.objects.link(o)
     objects[n] = o
     m.materials.append(
-        rail if n == "Track" else white if n.startswith(("Seats", "Wreath")) else red
+        rail
+        if n == "Track"
+        else white
+        if n.startswith(("Seats", "Wreath", "Sign"))
+        else red
     )
     for p in m.polygons:
         p.use_smooth = True
@@ -89,17 +93,27 @@ def shot(name, position, target, width):
 
 
 bpy.context.preferences.filepaths.save_version = 0
-shot("Holiday kit", (0.14, -0.36, 0.157), (0, 0, 0.033), 0.18)
+shot("Holiday kit", (0.122, -0.36, 0.133), (0, 0, 0.033), 0.18)
 bpy.ops.wm.save_as_mainfile(filepath=str(root / "Holiday kit.blend"))
 objects["Track"].hide_render = True
+s.render.resolution_x = 1000
+s.render.resolution_y = 700
+s.cycles.samples = 8
+for name, side in [("Fork", -1), ("Hex", 1)]:
+    objects[name].location.x = side * 0.012
+    shot(name + " inlet", (side * 0.26, -0.153, 0.084), (side * 0.079, 0, 0.012), 0.053)
+    objects[name].location.x = 0
+objects["Sign A"].location = (0, -0.044, 0.049)
+objects["Sign B"].location = (0, 0.044, 0.049)
 objects["Canopy"].location.z = 0.067
 objects["Left"].location = (0, -0.032, 0.049)
 objects["Right"].location = (0, 0.032, 0.049)
 objects["Clips"].location.z = 0.018
 objects["Seats"].location.z = 0.044
-objects["Fork"].location.x = 0.012
+objects["Fork"].location.x = -0.012
+objects["Hex"].location.x = 0.012
 for j in range(6):
     objects["Wreath " + str(j)].location = (0, -0.048 if j < 3 else 0.048, 0.049)
 s.render.resolution_x = 1440
 s.render.resolution_y = 1320
-shot("Assembly", (-0.16, -0.34, 0.252), (0, 0, 0.068), 0.199)
+shot("Assembly", (-0.16, -0.34, 0.252), (0, 0, 0.068), 0.21)

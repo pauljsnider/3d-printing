@@ -117,13 +117,92 @@ def rounded(x, y, w, d, r):
 union = t.boolean.union
 
 
+def zoo_sign():
+    """Cut a connected single-color stencil. Gaps retain the A and O centers."""
+    strokes = {
+        "K": [[(0, 0), (0, 4)], [(3, 4), (0, 1.8)], [(1.3, 2.7), (3, 0)]],
+        "A": [
+            [(0, -0.35), (0.38, 1.42)],
+            [(0.66, 2.52), (1.12, 4), (1.88, 4), (3, -0.35)],
+            [(0.1, 1.24), (2.8, 1.24)],
+        ],
+        "N": [[(0, 0), (0, 4), (3, 0), (3, 4)]],
+        "S": [
+            [
+                (3, 3.7),
+                (2.55, 4),
+                (0.6, 4),
+                (0, 3.4),
+                (0, 2.6),
+                (0.6, 2),
+                (2.4, 2),
+                (3, 1.4),
+                (3, 0.6),
+                (2.4, 0),
+                (0.45, 0),
+                (0, 0.3),
+            ]
+        ],
+        "C": [
+            [
+                (3, 3.5),
+                (2.45, 4),
+                (0.7, 4),
+                (0, 3.3),
+                (0, 0.7),
+                (0.7, 0),
+                (2.45, 0),
+                (3, 0.5),
+            ]
+        ],
+        "I": [[(0, 0), (0, 4)]],
+        "T": [[(0, 4), (3, 4)], [(1.5, 4), (1.5, 0)]],
+        "Y": [[(0, 4), (1.5, 2), (3, 4)], [(1.5, 2), (1.5, 0)]],
+        "Z": [[(0, 4), (3, 4), (0, 0), (3, 0)]],
+        "O": [
+            [
+                (3, 2.55),
+                (3, 0.72),
+                (2.28, 0),
+                (0.72, 0),
+                (0, 0.72),
+                (0, 3.28),
+                (0.72, 4),
+                (2.28, 4),
+                (2.87, 3.41),
+            ]
+        ],
+    }
+    # Retain stencil centers with a tie on the sloping A and upper right O.
+    cuts = []
+    x = 0
+    for c in "KANSAS CITY ZOO":
+        if c == " ":
+            x += 2.5
+            continue
+        for line in strokes[c]:
+            cuts.append(
+                s.LineString([(x + a, b) for a, b in line]).buffer(
+                    0.48, quad_segs=4, cap_style="flat" if c in "AO" else "round"
+                )
+            )
+        x += 2.25 if c == "I" else 5.25
+    sign = rounded((x - 2.25) / 2, 2, 74, 7.6, 1.3).difference(s.union_all(cuts))
+    assert sign.geom_type == "Polygon"
+    return extr(s.set_precision(sign, 0.005).simplify(0.012), 0.8)
+
+
 def make():
     # Spring plate, printed on edge like the original name inserts.
     carrier = block(0, 3.4, 9.2, 64, 6.8, 18.4)
     for x in (-23, 23):
         carrier = snap(carrier, x)
     # Flat decorative frames, including guard rails and full length eaves.
-    frame = [rect(0, 1.75, 124, 3.5), rect(0, 32.9, 124, 2.2)]
+    frame = [
+        rect(0, 1.75, 124, 3.5),
+        rect(0, 32.9, 124, 2.2),
+        rounded(0, 30.1, 74.4, 7.8, 1.3),
+    ]
     row = np.arange(-55, 56, 21)
     for x in row:
         frame.extend(
@@ -223,7 +302,7 @@ if __name__ == "__main__":
     _, links, bed, _ = placed(source)
     clip, panel, seats, roof, wreath = make()
     models = {
-        "Six benches": put(turn(seats, 90), 233, 128),
+        "Six benches": put(turn(seats, 90), 233, 113),
         "Snap base": put(clip, 72, 162),
         "Left frame": put(panel, 74, 65),
         "Right frame": put(panel, 74, 110),
@@ -231,16 +310,22 @@ if __name__ == "__main__":
     }
     for j in range(6):
         models["Wreath " + str(j + 1)] = put(
-            wreath, 225 + j % 2 * 15, 24 + 15 * (j // 2)
+            wreath, 225 + j % 2 * 15, 14 + 14 * (j // 2)
         )
+    for j in range(2):
+        models["Zoo sign " + str(j + 1)] = put(turn(zoo_sign(), 90), 226 + 14 * j, 214)
     if "reuse" not in sys.argv:
         models["Flatcar"] = put(bed, 76, 193)
-        models["Joint"] = put(turn(t.util.concatenate(links.split()[:2]), 90), 76, 22)
+        models["Two V2 fork and hex pairs"] = put(
+            turn(t.util.concatenate(links.split()[:4]), 90), 76, 22
+        )
     filename = "Kansas City Zoo Railroad passenger cars.3mf"
     groups = []
-    for lab, col in [("White seating and wreaths", 4), ("Red coach", 2)]:
+    for lab, col in [("White seats, wreaths and zoo signs", 4), ("Red coach", 2)]:
         parts = [
-            (n, col) for n in models if (n.startswith(("Six", "Wreath"))) == (col == 4)
+            (n, col)
+            for n in models
+            if (n.startswith(("Six", "Wreath", "Zoo sign"))) == (col == 4)
         ]
         group = t.util.concatenate([models[n] for n, c in parts])
         print(lab, group.bounds, group.is_volume)

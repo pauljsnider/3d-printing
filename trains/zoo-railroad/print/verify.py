@@ -33,16 +33,16 @@ for m in parts:
     assert s.box(*m.bounds[:, :2].flatten()).disjoint(s.box(0, 0, 18, 28))
 for a1, b1 in combinations(parts, 2):
     clear(a1, b1)
-gap = min(p.bounds[0, 0] for p in parts[:7]) - max(p.bounds[1, 0] for p in parts[7:])
+gap = min(p.bounds[0, 0] for p in parts[:9]) - max(p.bounds[1, 0] for p in parts[9:])
 print("closed solids", sum(len(p.split()) for p in parts), "sequential gap", gap)
 assert gap > 68 and max(p.extents[2] for p in parts) < 34
 t.util.concatenate(parts).export(out / "plate.stl")
-if len(parts) == 11:
+if len(parts) == 13:
     sys.exit()
 seats, *rest = parts
-clip, left, right, roof, car1, keys1 = rest[6:]
+clip, left, right, roof, car1, keys1 = rest[8:]
 keys1 = turn(keys1, -90)
-for p, q in [(car1, fc), *zip(keys1.split(), k.split()[:2])]:
+for p, q in [(car1, fc), *zip(keys1.split(), k.split()[:4])]:
     assert sorted(map(tuple, np.sort(p.faces, axis=1))) == sorted(
         map(tuple, np.sort(q.faces, axis=1))
     )
@@ -64,6 +64,9 @@ load = [
 ]
 for j, p in enumerate(rest[:6]):
     load.append(put(up(p, 90), [-34, 8, 50][j % 3], -15.4 if j < 3 else 15.4, z + 4.9))
+for j, plaque in enumerate(rest[6:8]):
+    front_sign = up(turn(plaque, -90), 90)
+    load.append(put(turn(front_sign, 180 * j), 0, 15.2 if j else -15.2, z + 26.3))
 for p, q in combinations([deck] + load, 2):
     clear(p, q)
 print("size", t.util.concatenate([deck] + load).extents)
@@ -150,11 +153,24 @@ for sign in [-1, 1]:
 viz = dict(
     zip(
         ["Flatcar", "Clips", "Seats", "Left", "Right", "Canopy"]
-        + ["Wreath " + str(i) for i in range(6)],
+        + ["Wreath " + str(i) for i in range(6)]
+        + ["Sign A", "Sign B"],
         [deck] + load,
     )
 )
-viz["Fork"] = at(fix(turn(fork)), 73.3849, 0, 11.02)
+viz["Fork"] = at(fix(fork), -73.3849, 0, 11.02)
+viz["Hex"] = at(fix(turn(hexend)), 72.43145, 0, 11.02)
+_, stock, first, second = placed(next(sky.glob("*coupler fit*white names.3mf")))
+for original in [first, second]:
+    assert sorted(map(tuple, np.sort(original.faces, axis=1))) == sorted(
+        map(tuple, np.sort(car1.faces, axis=1))
+    )
+    err = np.max(abs(fix(original).vertices - fix(car1).vertices))
+    print("Full flatcar including both sockets, max vertex error mm", err)
+    assert err < 0.0001
+for p, q in zip(keys1.split(), stock.split()[:4], strict=True):
+    assert np.max(abs(fix(p).vertices - fix(q).vertices)) < 0.0001
+print("All four V2 connectors match")
 for p, q in combinations(viz.values(), 2):
     clear(p, q)
 viz["Track"] = at(turn(track[0], 180), 0, 280.8, -1.4)
