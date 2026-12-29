@@ -23,3 +23,13 @@ Keep the back on the bed at 100% scale. The test slices used a 0.4 mm nozzle, 0.
 | Three colors | 5 h 40 min 39 s | 101.71 g |
 
 The full color slice uses 123 filament changes. Its figure uses 27.71 g and the rest includes flushing and the prime tower. Generated files and local printer settings stay separate from the source.
+
+## Full-color digital QA revision
+
+The full-color revision supersedes the original two-wall color settings above. Use three walls with the same nozzle, layer height, infill and orientation. The white-only version is unchanged. The sliced color revision estimated 5 h 49 min 46 s and about 106 g.
+
+Run `python prep_qa.py` to consolidate same-material regions into qa.json. This removes two disconnected internal loops found in the initial slice. Package the three regions in the order Coat, Blue, Black with filament IDs 4, 1, 3 respectively. The local packaging helper and printer profiles are kept outside this repository.
+
+To check the local export, install opencv-python-headless in addition to the geometry dependencies. Run `python qa_project.py .` from the project directory with qa.json, Yeti V3.stl and Yeti V3 Full Color QA.gcode.3mf. The check reads the embedded toolpaths without modifying them. It is specific to this centered single-plate project, the 113-layer profile, Bambu Studio 02.09.02.65 and the recorded XY placement. A different arrangement needs its own coordinate checks.
+
+The path check samples the model at 0.05 mm XY pitch, connects overlapping regions on neighboring layers and repeats with 0.05 and 0.10 mm per-side expansion. It checks the three air gaps at each of nine hinge centerlines and requires ten distinct printed bodies. Connectivity does not predict sag, heat effects or actual mechanical strength.
