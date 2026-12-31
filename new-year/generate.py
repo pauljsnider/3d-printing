@@ -123,11 +123,23 @@ def design(name, year):
         ("Gold", s.union_all(decor), 18.4, 19.2),
         ("Silver", silver, 18.4, 19.2),
     ]
+    return extrude_layers(layers, center)
+
+
+def extrude_layers(layers, center):
+    """Build a connected backing and coplanar, non-overlapping relief colors."""
+    _, outline, bottom, top = layers[0]
+    if outline.geom_type != "Polygon" or bottom != 0 or top <= bottom:
+        raise ValueError("Expected one connected backing starting at zero")
     meshes = {}
     for i, (label, region, z, end) in enumerate(layers):
-        assert region.is_valid and region.difference(outline).area < 1e-6
+        if label in meshes or region.is_empty or not region.is_valid:
+            raise ValueError(f"Invalid or duplicate layer {label}")
+        if i and (z != top or end <= z or region.difference(outline).area >= 1e-6):
+            raise ValueError(f"Unsupported relief in {label}")
         for _, other, _, _ in layers[1:i]:
-            assert other.intersection(region).area < 1e-6
+            if other.intersection(region).area >= 1e-6:
+                raise ValueError(f"Overlapping relief in {label}")
         parts = []
         for polygon in s.get_parts(region):
             m = trimesh.creation.extrude_polygon(polygon, end - z, engine="earcut")
